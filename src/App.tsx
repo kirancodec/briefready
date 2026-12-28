@@ -16,9 +16,9 @@ function Icon({ name, className = 'size-[18px]' }: { name: IconName; className?:
 }
 
 const secondary = 'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-control bg-panel px-3.5 text-sm font-semibold text-ink hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-50'
-const primary = 'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand px-4 text-sm font-bold text-white shadow-[0_2px_8px_#4f46e526] hover:bg-brand-hover disabled:cursor-wait disabled:opacity-70'
+const primary = 'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand px-4 text-sm font-bold text-canvas shadow-[0_0_22px_#40dfff20] hover:bg-brand-hover disabled:cursor-wait disabled:opacity-70'
 const field = 'w-full rounded-lg border border-control bg-surface px-3.5 py-3 text-sm text-ink placeholder:text-muted'
-const panels = 'min-w-0 rounded-xl border border-line bg-panel shadow-[0_4px_16px_#182b570a]'
+const panels = 'min-w-0 rounded-xl border border-line bg-panel shadow-[0_8px_30px_#02061340]'
 const tabs = [
   ['Audit', 'audit'], ['Editable Brief', 'brief'], ['Checklist', 'list'], ['Client Questions', 'question'],
 ] as const
@@ -29,6 +29,23 @@ const statuses = [
 ] as const
 type Result = ReturnType<typeof auditRequest>
 const limit = 5000
+
+function Signal() {
+  return <svg aria-hidden="true" className="signal absolute -z-10 hidden sm:block" viewBox="0 0 900 150" preserveAspectRatio="none" fill="none">
+    <defs>
+      <linearGradient id="wave">
+        <stop stopColor="#316cff" stopOpacity="0" />
+        <stop offset=".38" stopColor="#407cff" />
+        <stop offset=".72" stopColor="#47e2ff" />
+        <stop offset="1" stopColor="#397bff" stopOpacity=".25" />
+      </linearGradient>
+    </defs>
+    <g stroke="url(#wave)" strokeWidth=".85" opacity=".77">
+      {Array.from({ length: 31 }, (_, i) => <path key={i} d={`M0 ${75+i*1.8} C180 ${-65+i*6} 245 ${210-i*5} 420 ${93-i*1.6} S630 ${-6+i*5} 745 ${54+i*.8} S860 ${98-i*4} 910 ${55-i}`} />)}
+    </g>
+    <path stroke="#75dfff" opacity=".65" d="M231 39h10m-5-5v10M484 114h10m-5-5v10M698 24h10m-5-5v10M823 93h10m-5-5v10" />
+  </svg>
+}
 
 function Notice({ icon, title, children, action, tone = 'neutral' }: {
   icon: IconName; title: string; children: ReactNode; action?: ReactNode
@@ -80,7 +97,7 @@ function HighlightedSource({ source, result }: { source: string; result: Result 
 function Audit({ result }: { result: Result }) {
   return <div className="grid gap-5">
     {statuses.map(({ key, title, badge, icon }) => <section key={key} aria-labelledby={`finding-${key}`}>
-      <h3 id={`finding-${key}`} className={`mb-2.5 inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-xs font-bold ${badge}`}>
+      <h3 id={`finding-${key}`} className={`mb-2.5 inline-flex items-center gap-2 rounded-md px-2.5 py-1 font-mono text-xs font-bold tracking-wide uppercase ${badge}`}>
         <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />{title}<span>{result[key].length}</span>
       </h3>
       {result[key].length ? <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
@@ -192,11 +209,11 @@ export default function Workspace() {
     <header className="border-b border-line bg-panel">
       <nav aria-label="Workspace navigation" className="mx-auto grid min-h-[76px] w-full max-w-[1600px] grid-cols-1 items-center gap-x-4 gap-y-3 px-4 py-3 sm:grid-cols-[auto_1fr] sm:px-7 lg:grid-cols-[1fr_auto_1fr] lg:px-10">
         <div className="flex items-center gap-2.5 font-bold tracking-[-.035em]">
-          <span className="grid size-9 place-items-center rounded-lg border border-indigo-line bg-indigo-wash text-indigo-text"><Icon name="logo" className="size-5" /></span><span className="text-[21px]">Brief<span className="text-indigo-text">Ready</span></span>
+          <span className="grid size-9 place-items-center rounded-lg bg-brand text-canvas"><Icon name="logo" className="size-5" /></span><span className="text-[21px]">Brief<span className="text-indigo-text">Ready</span></span>
         </div>
-        <div className="flex w-fit max-w-full flex-wrap items-center gap-x-3 gap-y-2 rounded-full border border-line bg-canvas px-3.5 py-2 sm:justify-self-end lg:justify-self-center" title="An estimate based on the balance of confirmed, unclear, and missing findings.">
-          <span className="text-sm font-medium text-muted">Readiness Score: <strong className="ml-0.5 text-ink">{ready ? `${readiness}%` : '—'}</strong></span>
-          <span role="progressbar" aria-label="Readiness score" aria-valuenow={ready ? readiness : undefined} aria-valuemin={0} aria-valuemax={100} className="h-1.5 w-[74px] overflow-hidden rounded-full bg-line"><span className="block h-full rounded-full bg-brand transition-[width]" style={{ width: ready ? `${readiness}%` : '0%' }} /></span>
+        <div className="flex w-fit max-w-full flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-line bg-canvas px-3.5 py-2 sm:justify-self-end lg:justify-self-center" title="An estimate based on the balance of confirmed, unclear, and missing findings.">
+          <span className="text-sm font-medium text-muted">Readiness Score: <strong className="ml-0.5 font-mono text-brand">{ready ? `${readiness}%` : '—'}</strong></span>
+          <span role="progressbar" aria-label="Readiness score" aria-valuenow={ready ? readiness : undefined} aria-valuemin={0} aria-valuemax={100} className="meter h-3 w-[100px] overflow-hidden bg-control"><span className="block h-full bg-brand transition-[width]" style={{ width: ready ? `${readiness}%` : '0%' }} /></span>
         </div>
         <div className="flex flex-wrap items-center gap-2.5 sm:col-span-2 lg:col-span-1 lg:justify-self-end">
           <button className={secondary} disabled={!ready || !questionText} onClick={() => copy(questionText, 'Questions copied')}><Icon name="copy" />{feedback === 'Questions copied' ? feedback : 'Copy Questions'}</button>
@@ -206,9 +223,10 @@ export default function Workspace() {
     </header>
 
     <main className="mx-auto max-w-[1600px] px-4 pt-7 pb-6 sm:px-7 lg:px-10">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <div className="workspace-heading relative isolate mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="mb-2 text-xs font-bold tracking-[.16em] text-indigo-text uppercase">Project workspace</p>
+          <Signal />
+          <p className="mb-2 flex items-center gap-2 font-mono text-xs font-bold tracking-[.16em] text-indigo-text uppercase"><span aria-hidden="true" className="h-px w-6 bg-brand" />Project workspace</p>
           <h1 className="text-[29px] leading-tight font-bold tracking-[-.045em] sm:text-[34px]">Request to brief</h1>
           <p className="mt-2 text-sm leading-6 text-muted">Turn a client message into a clear, quote-backed project brief.</p>
         </div>
@@ -219,7 +237,7 @@ export default function Workspace() {
         <section aria-labelledby="source-title" className={`${panels} flex flex-col`}>
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line p-4 sm:px-5 sm:py-[17px]">
             <div className="flex min-w-0 items-start gap-3">
-              <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-line bg-surface text-indigo-text"><Icon name="source" className="size-5" /></span>
+              <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-indigo-line bg-indigo-wash text-indigo-text"><Icon name="source" className="size-5" /></span>
               <div><h2 id="source-title" className="text-base leading-6 font-bold">Original Client Request</h2><p className="text-sm text-muted">The source for every finding.</p></div>
             </div>
             <div className="relative">
@@ -233,7 +251,7 @@ export default function Workspace() {
           <div className="flex flex-1 flex-col p-4 sm:p-5">
             <div className={`overflow-hidden rounded-lg border bg-surface ${validation ? 'border-missing' : 'border-line'}`}>
               <div className="flex flex-wrap items-center justify-between gap-x-2 border-b border-line bg-panel/55 px-4 py-1">
-                <span className="flex items-center gap-2 text-xs font-bold tracking-[.11em] text-muted uppercase"><Icon name="brief" className="size-4" />Client message</span>
+                <span className="flex items-center gap-2 font-mono text-xs font-bold tracking-[.11em] text-muted uppercase"><Icon name="brief" className="size-4" />Client message</span>
                 <div className="flex items-center gap-4 text-sm font-semibold">
                   {input && <button disabled={busy} className="min-h-11 cursor-pointer text-muted hover:text-missing" onClick={() => { changeInput(''); sourceInput.current?.focus() }}>Clear</button>}
                   <button disabled={busy} className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-indigo-text hover:underline" onClick={() => { if (editingSource) { setInput(source); setError(''); setFailed(false) }; setEditingSource(!editingSource) }}><Icon name="edit" className="size-4" />{editingSource ? 'Cancel' : 'Edit request'}</button>
@@ -241,7 +259,7 @@ export default function Workspace() {
               </div>
               {editingSource || busy ? <textarea ref={sourceInput} readOnly={busy} aria-label="Client request text" aria-invalid={!!validation} aria-describedby={validation ? 'request-error request-count' : 'request-count'} value={input} onChange={e => changeInput(e.target.value)} className="block min-h-[237px] w-full resize-y px-4 py-5 text-base leading-[1.95] placeholder:text-muted focus-visible:-outline-offset-2 sm:px-5" placeholder="Paste a client email, conversation, or project request here…" />
                 : <blockquote className="min-h-[237px] px-4 py-5 text-base leading-[1.95] wrap-anywhere whitespace-pre-wrap sm:px-5"><HighlightedSource source={source} result={result} /></blockquote>}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3 text-sm text-muted"><span>{busy ? 'Analyzing request…' : excess === 0 ? 'Character limit reached' : editingSource ? 'Analyze to update the audit' : 'Original wording preserved'}</span><span id="request-count" className={`shrink-0 tabular-nums ${excess > 0 ? 'font-semibold text-missing' : excess >= -250 ? 'font-semibold text-unclear' : ''}`}>{input.length.toLocaleString()} / 5,000</span></div>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3 text-sm text-muted"><span>{busy ? 'Analyzing request…' : excess === 0 ? 'Character limit reached' : editingSource ? 'Analyze to update the audit' : 'Original wording preserved'}</span><span id="request-count" className={`shrink-0 font-mono tabular-nums ${excess > 0 ? 'font-semibold text-missing' : excess >= -250 ? 'font-semibold text-unclear' : ''}`}>{input.length.toLocaleString()} / 5,000</span></div>
             </div>
             {validation && <p id="request-error" role="alert" className="mt-3 rounded-lg bg-missing-bg p-3 text-sm text-missing">{validation}</p>}
             {editingSource ? <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
@@ -260,7 +278,7 @@ export default function Workspace() {
 
         <section aria-labelledby="audit-title" className={`${panels} flex flex-col`}>
           <div className="flex items-start gap-3 px-4 pt-[17px] sm:px-5">
-            <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-line bg-surface text-indigo-text"><Icon name="audit" className="size-5" /></span>
+            <span className="grid size-10 shrink-0 place-items-center rounded-lg border border-indigo-line bg-indigo-wash text-indigo-text"><Icon name="audit" className="size-5" /></span>
             <div><h2 id="audit-title" className="text-base leading-6 font-bold">Structured Brief Audit</h2><p className="text-sm text-muted">Review what’s ready and what needs an answer.</p></div>
           </div>
           {!ready ? <div className="flex-1 p-5">
@@ -270,13 +288,13 @@ export default function Workspace() {
               : validation ? <Notice icon="edit" title={excess > 0 ? 'Request is too long' : 'Check your request'} tone="error" action={<button className={secondary} onClick={() => sourceInput.current?.focus()}>Return to editor</button>}>{excess > 0 ? 'Keep the project requirements and remove unrelated conversation to fit the 5,000-character limit.' : 'Include a written description of what the client wants to build.'}</Notice>
               : <Notice icon="audit" title="Request changed">Analyze the updated message to refresh the score, brief and checklist. Cancel to go back to the previous audit.</Notice>}
           </div> : <>
-          <div role="tablist" aria-label="Brief views" className="mx-4 mt-4 grid grid-cols-2 gap-1 rounded-lg border border-line bg-canvas p-1 sm:mx-5 sm:grid-cols-[.8fr_1.15fr_.9fr_1.15fr]">
+          <div role="tablist" aria-label="Brief views" className="mx-4 mt-4 grid grid-cols-2 gap-1 rounded-lg border border-line bg-canvas p-1 sm:mx-5 sm:grid-cols-[.75fr_1.1fr_.95fr_1.3fr]">
             {tabs.map(([label, icon], index) => <button key={label} type="button" ref={node => { tabRefs.current[index] = node }} role="tab" aria-selected={tab === index} aria-controls="brief-view" id={`view-${index}`} tabIndex={tab === index ? 0 : -1}
               onClick={() => setTab(index)} onKeyDown={event => {
                 const next = event.key === 'ArrowRight' ? (index + 1) % tabs.length : event.key === 'ArrowLeft' ? (index + tabs.length - 1) % tabs.length : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : -1
                 if (next !== -1) { event.preventDefault(); setTab(next); tabRefs.current[next]?.focus() }
               }}
-              className={`flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-md px-1.5 text-center text-sm leading-tight font-semibold ${tab === index ? 'bg-brand text-white' : 'text-muted hover:bg-panel hover:text-ink'}`}><Icon name={icon} className="size-4" />{label}</button>)}
+              className={`flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-md px-1.5 text-center text-sm leading-tight font-semibold ${tab === index ? 'bg-indigo-wash text-brand ring-1 ring-inset ring-indigo-line' : 'text-muted hover:bg-panel hover:text-ink'}`}><Icon name={icon} className="size-4" />{label}</button>)}
           </div>
           <div id="brief-view" role="tabpanel" aria-labelledby={`view-${tab}`} tabIndex={0} className="flex-1 px-4 pt-4 pb-5 sm:px-5">
             {tab === 0 && <>
@@ -309,7 +327,7 @@ export default function Workspace() {
       </div>
     </main>
     <p className="sr-only" role="status">{failed ? 'Analysis failed. Try again.' : feedback}</p>
-    {replacement !== null && <dialog ref={replaceDialog} aria-labelledby="replace-title" onClose={() => setReplacement(null)} className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-line bg-panel p-6 text-ink shadow-xl backdrop:bg-ink/45">
+    {replacement !== null && <dialog ref={replaceDialog} aria-labelledby="replace-title" onClose={() => setReplacement(null)} className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-line bg-panel p-6 text-ink shadow-xl backdrop:bg-black/65">
       <h2 id="replace-title" className="text-lg font-bold">Replace your current work?</h2>
       <p className="my-4 text-sm leading-6 text-muted">Continuing replaces the current request and any draft edits or checklist progress. Cancel to keep your work.</p>
       <div className="flex flex-wrap justify-end gap-3">
@@ -317,7 +335,7 @@ export default function Workspace() {
         <button className={primary} onClick={() => { replaceDialog.current?.close(); run(replacement, true) }}>Replace and analyze</button>
       </div>
     </dialog>}
-    {manualCopy && <dialog ref={copyDialog} aria-labelledby="copy-dialog-title" onClose={() => setManualCopy('')} className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-xl rounded-xl border border-line bg-panel p-5 text-ink shadow-xl backdrop:bg-ink/45">
+    {manualCopy && <dialog ref={copyDialog} aria-labelledby="copy-dialog-title" onClose={() => setManualCopy('')} className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-xl rounded-xl border border-line bg-panel p-5 text-ink shadow-xl backdrop:bg-black/65">
       <h2 className="text-lg font-bold" id="copy-dialog-title">Copy text</h2><p className="my-3 text-sm text-muted">Clipboard access is unavailable. Select and copy the text below.</p>
       <textarea aria-label="Text to copy" className={field} rows={8} readOnly value={manualCopy} autoFocus onFocus={e => e.currentTarget.select()} />
       <form method="dialog" className="mt-4 flex justify-end"><button className={secondary}>Done</button></form>
